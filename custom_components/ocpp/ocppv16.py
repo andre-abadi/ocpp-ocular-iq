@@ -48,7 +48,6 @@ from .chargepoint import (
     SetVariableResult,
 )
 from .chargepoint import ChargePoint as cp
-from . import ocular  # Ocular POC
 
 from .enums import (
     ConfigurationKey as ckey,
@@ -2060,7 +2059,6 @@ class ChargePoint(cp):
         _LOGGER.debug("Data transfer received from %s: %s", self.id, kwargs)
         self._metrics[0][cdet.data_transfer].value = datetime.now(tz=UTC)
         self._metrics[0][cdet.data_transfer].extra_attr = {vendor_id: kwargs}
-        ocular.handle_data_transfer(self, vendor_id, kwargs)  # Ocular POC
         return call_result.DataTransfer(status=DataTransferStatus.accepted.value)
 
     @on(Action.heartbeat)

@@ -35,7 +35,6 @@ from .const import (
     sensor_unique_id,
 )
 from .enums import HAChargerDetails, HAChargerSession, HAChargerStatuses
-from . import ocular  # Ocular POC
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
@@ -206,7 +205,6 @@ async def async_setup_entry(hass, entry, async_add_devices):
                     )
                 )
 
-    ocular.async_setup_sensors(hass, entry, central_system, async_add_devices)  # Ocular POC
     async_add_devices(entities, False)
 
 
