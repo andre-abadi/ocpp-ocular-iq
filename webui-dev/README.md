@@ -1,7 +1,7 @@
 # ocular-web.py
 
 Switches the Ocular IQ charger between Ocular's cloud and Home Assistant from the
-command line. It also saves a full backup of the charger's settings.
+command line. It can also save a full backup of the charger's settings, or reboot it.
 
 It does this the same way the charger's web interface does: it logs in, reads the
 settings, changes the server fields, saves and reboots. The script just doesn't need
@@ -62,6 +62,16 @@ This saves every setting to `config-<date>-<time>.json` and changes nothing. Do 
 before you switch anything, and use it to check your `cloud-*` values against what is
 actually on the charger. The file contains your WiFi password and the cloud key. git
 ignores it.
+
+### Reboot the charger
+
+```bash
+python ocular-web.py reboot
+```
+
+Reboots the charger, the same as the web interface's **Reboot** button, without changing
+anything. Use it to apply a setting the charger says needs a reboot. It only needs the
+`ui-*` lines in `secrets.txt`. The charger comes back in about a minute.
 
 ### Switch to Home Assistant
 

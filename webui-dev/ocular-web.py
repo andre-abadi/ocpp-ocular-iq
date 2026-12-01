@@ -6,7 +6,8 @@ with HTTP Basic auth. Settings come from secrets.txt next to this file
 
 Usage:
     python ocular-web.py dump     save the full config to config-<timestamp>.json
-    python ocular-web.py hass     set the server settings to the hass-* values, then reboot
+    python ocular-web.py reboot   reboot the charger, changing nothing
+    python ocular-web.py hass    set the server settings to the hass-* values, then reboot
     python ocular-web.py cloud    set the server settings to the cloud-* values, then reboot
 
 hass and cloud change only the charger's server settings (domain, port,
@@ -18,8 +19,10 @@ can always switch back.
 from __future__ import annotations
 
 import base64
+import contextlib
 import json
 import sys
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -159,14 +162,24 @@ def apply(charger: Charger, settings: dict[str, str]) -> None:
     reply = charger.action("setConfig", as_strings(config))
     if reply.get("code") != 200:
         sys.exit(f"setConfig failed: {reply.get('message') or reply}")
-    print("Saved. Rebooting...")
+    print("Saved.")
+    reboot(charger, check=False)  # the save just showed the charger is reachable
 
-    # The charger goes down mid-request, so no reply (or a dropped
-    # connection) is expected.
-    try:
+
+def reboot(charger: Charger, check: bool = True) -> None:
+    """Reboot the charger, as the web UI's Reboot button does.
+
+    With check, first read the config, so an unreachable charger or a
+    rejected login is reported rather than taken for the reboot's dropped
+    connection.
+    """
+    if check:
+        charger.get_config()
+    print("Rebooting...")
+    # The charger goes down mid-request, so no reply, an empty one or a
+    # dropped connection is expected.
+    with contextlib.suppress(OSError, ValueError):
         charger.action("Diagnostics", {"cmd": "rebootAll"}, timeout=10)
-    except OSError:
-        pass
     print("Reboot sent; the charger takes about a minute to come back.")
 
 
@@ -191,10 +204,10 @@ def check_cloud_details(secrets: dict[str, str]) -> None:
 
 def main() -> None:
     command = sys.argv[1] if len(sys.argv) == 2 else None
-    if command not in ("dump", "hass", "cloud"):
+    if command not in ("dump", "reboot", "hass", "cloud"):
         sys.exit(__doc__)
     secrets = load_secrets()
-    settings = server_settings(secrets, command) if command != "dump" else None
+    settings = server_settings(secrets, command) if command in ("hass", "cloud") else None
     if command == "hass":
         check_cloud_details(secrets)
     charger = Charger(
@@ -202,10 +215,19 @@ def main() -> None:
         require(secrets, "ui-username"),
         require(secrets, "ui-password"),
     )
-    if settings is None:
-        dump(charger)
-    else:
-        apply(charger, settings)
+    try:
+        if command == "dump":
+            dump(charger)
+        elif command == "reboot":
+            reboot(charger)
+        else:
+            apply(charger, settings)
+    except urllib.error.HTTPError as err:
+        if err.code == 401:
+            sys.exit("The charger rejected the login: check ui-username and ui-password")
+        sys.exit(f"The charger answered HTTP {err.code}: {err.reason}")
+    except urllib.error.URLError as err:
+        sys.exit(f"Couldn't reach the charger at {secrets['ui-ip']}: {err.reason}")
 
 
 if __name__ == "__main__":
