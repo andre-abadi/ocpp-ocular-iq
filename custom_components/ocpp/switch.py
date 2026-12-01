@@ -166,7 +166,8 @@ async def async_setup_entry(hass, entry, async_add_devices):
                     )
                 )
 
-    ocular.async_setup_switches(hass, entry, central_system, async_add_devices)  # Ocular POC
+    # Ocular POC
+    ocular.async_setup_switches(hass, entry, central_system, async_add_devices)
     async_add_devices(entities, False)
 
 
