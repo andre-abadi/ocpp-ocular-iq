@@ -1,0 +1,9 @@
+# Credentials and charger data
+secrets.txt
+config*.json
+
+# Web UI JavaScript downloaded from the charger (vendor code)
+*.js
+
+# Blog Post
+2026-11-13-ocular-iq-ocpp-home-assistant.md
