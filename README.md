@@ -12,16 +12,17 @@ The upstream integration already handles the Ocular IQ as a standard OCPP 1.6 ch
 This fork is a proof of concept that adds two controls for the charger's own features.
 Neither of these is a standard OCPP feature. The controls appear on the charger's device:
 
-- **Ocular charging mode** (a select) sets the `EcoMode` configuration key:
+- **Charging Mode** (a select) sets the `EcoMode` configuration key:
 
   | Option | `EcoMode` |
   | --- | --- |
-  | Full | `0` |
+  | Fast | `0` |
   | Solar Assist | `1` |
   | Solar Only | `2` |
 
-  The labels are the ones the charger's own web interface uses.
-- **Ocular plug and charge** (a switch) starts charging as soon as a car is plugged in.
+  The names are the ones Ocular's app and manual use. The charger's web interface
+  calls `0` *Full*.
+- **Plug and Charge** (a switch) starts charging as soon as a car is plugged in.
   It is bit `4` of the `swFunc` configuration key, which the web interface calls
   *Start Charging On Plug*. The switch changes only that bit and leaves the other
   features `swFunc` holds alone.
@@ -59,7 +60,8 @@ model, the two controls appear on its device.
 - **They are unavailable while the charger is disconnected.**
 
 `enableSolar` isn't exposed. The web interface labels it *Solar*: it records whether
-solar is installed, rather than being a mode, and with it off, only *Full* is offered. With
+solar is installed, rather than being a mode, and with it off, only *Fast* (the web
+interface's *Full*) is offered. With
 solar installed, leave it at `1` and choose the mode with the select.
 
 ## Status and limitations
@@ -70,7 +72,7 @@ This is a proof of concept, not a finished feature:
   boots: vendor `Ocular`, model `IOCAH30-7SE-RW`. Any other charger behaves exactly as with
   the upstream integration, and charge point ids don't matter.
 - It works with OCPP 1.6 only.
-- The mode labels follow the charger's web interface. Check them against the charger's
+- The mapping of `1` and `2` follows the charger's web interface. Check it against the charger's
   behaviour: in *Solar Only* with no solar surplus, it shouldn't charge at all.
 
 ## Where the code is

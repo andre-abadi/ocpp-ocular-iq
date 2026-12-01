@@ -29,9 +29,10 @@ _LOGGER: logging.Logger = logging.getLogger(__package__)
 # elsewhere (the web interface, the Ocular app, a reboot).
 REFRESH_INTERVAL = timedelta(minutes=5)
 
-# EcoMode values, labelled as the charger's own web interface labels them.
+# EcoMode values, with the names Ocular's app and manual use. (The charger's
+# web interface calls 0 "Full".)
 MODES = {
-    "Full": "0",
+    "Fast": "0",
     "Solar Assist": "1",
     "Solar Only": "2",
 }
@@ -150,7 +151,7 @@ class OcularModeSelect(OcularConfigControl, SelectEntity):
     config_key = "EcoMode"
 
     def __init__(self, central_system, cpid):
-        super().__init__(central_system, cpid, "Ocular charging mode", "mode")
+        super().__init__(central_system, cpid, "Charging Mode", "mode")
 
     @property
     def current_option(self):
@@ -170,9 +171,7 @@ class OcularPlugAndChargeSwitch(OcularConfigControl, SwitchEntity):
     config_key = "swFunc"
 
     def __init__(self, central_system, cpid):
-        super().__init__(
-            central_system, cpid, "Ocular plug and charge", "plug_and_charge"
-        )
+        super().__init__(central_system, cpid, "Plug and Charge", "plug_and_charge")
 
     @property
     def is_on(self):
